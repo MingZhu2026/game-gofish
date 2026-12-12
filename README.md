@@ -9,7 +9,7 @@ The winning seats turn gold. The lotus and final scores remain visible after the
 
 ## Play offline
 
-[Download the game ZIP](https://github.com/MingZhu2026/game-gofish/releases/download/v1.0.0/Go-Fish-v1.0.0.zip), extract the folder and open **web/index.html** in a modern browser. Keep the web folder together. No installation or login is needed.
+[Download the game ZIP](https://github.com/MingZhu2026/game-gofish/archive/refs/tags/v1.0.0.zip), extract the folder and open **web/index.html** in a modern browser. Keep the web folder together. No installation or login is needed.
 
 Choose opponents and deal. Pick an opponent and any card you hold, then confirm the request. Take every matching card and go again. A miss means drawing one card if possible. Catch the requested rank to continue. Four of a kind scores a book. The most books wins, including ties.
 
