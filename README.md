@@ -2,14 +2,14 @@
 
 **[▶ Play Go Fish in your browser](https://mingzhu2026.github.io/game-gofish/)** · No installation or GitHub account needed.
 
-Playable development build v0.2.1. One player faces one to three computer opponents. Difficulty is under review.
+[Go Fish v1.0.0](https://github.com/MingZhu2026/game-gofish/releases/tag/v1.0.0) · One player faces one to three computer opponents. Choose Easy, Medium or Hard for each seat.
 [Victory on desktop](screenshots/victory.jpg) · [Shared victory on phone](screenshots/shared.jpg)
 
 The winning seats turn gold. The lotus and final scores remain visible after the petals fall. Reduced motion skips the animation.
 
 ## Play offline
 
-[Download the game ZIP](https://github.com/MingZhu2026/game-gofish/archive/refs/heads/main.zip), extract the folder and open **web/index.html** in a modern browser. Keep the web folder together. No installation or login is needed.
+[Download the game ZIP](https://github.com/MingZhu2026/game-gofish/releases/download/v1.0.0/Go-Fish-v1.0.0.zip), extract the folder and open **web/index.html** in a modern browser. Keep the web folder together. No installation or login is needed.
 
 Choose opponents and deal. Pick an opponent and any card you hold, then confirm the request. Take every matching card and go again. A miss means drawing one card if possible. Catch the requested rank to continue. Four of a kind scores a book. The most books wins, including ties.
 
@@ -17,7 +17,7 @@ Choose opponents and deal. Pick an opponent and any card you hold, then confirm 
 - Easy chooses uniformly. Medium weighs recent public evidence. Hard tracks positive and negative evidence, prioritizes sets and considers hand sizes. Memory defaults to 0, 4 and 40 requests respectively. These policies are experimental.
 - History provides a read-only summary of scores, statistics and public moves. During computer turns only the active player is highlighted.
 - After the final book, choose Replay or Save replay below the table. Saved traces include the deal seed and can reconstruct hidden hands. Keep them private if needed. There is no saved-file import in this build.
-- If all possible targets have empty hands, play passes to the next player for a refill. This edge case is under review.
+- If all possible targets have empty hands, play passes to the next player for a refill.
 
 ## Reproduce the checks
 

@@ -346,7 +346,7 @@ function renderHistory(){
 }
 $('save').onclick=()=>{
   const a=document.createElement('a')
-  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.2.1'}
+  const data={config,actions,events:g.events,starter:g.starter,revision,version:'1.0.0'}
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
   a.download='go-fish-'+config.seed+'.json'
   a.click()
