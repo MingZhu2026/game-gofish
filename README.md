@@ -2,14 +2,16 @@
 
 **[▶ Play Go Fish in your browser](https://mingzhu2026.github.io/game-gofish/)** · No installation or GitHub account needed.
 
-[Go Fish v1.0.0](https://github.com/MingZhu2026/game-gofish/releases/tag/v1.0.0) · One player faces one to three computer opponents. Choose Easy, Medium or Hard for each seat.
+Go Fish v1.0.1 · One player faces one to three computer opponents. Choose Easy, Medium or Hard for each seat.
 [Victory on desktop](screenshots/victory.jpg) · [Shared victory on phone](screenshots/shared.jpg)
 
 The winning seats turn gold. The lotus and final scores remain visible after the petals fall. Reduced motion skips the animation.
 
 ## Play offline
 
-[Download the game ZIP](https://github.com/MingZhu2026/game-gofish/archive/refs/tags/v1.0.0.zip), extract the folder and open **web/index.html** in a modern browser. Keep the web folder together. No installation or login is needed.
+[Download the game ZIP](https://github.com/MingZhu2026/game-gofish/archive/refs/heads/main.zip), extract the folder and open **web/index.html** in a modern browser. Keep the web folder together. No installation or login is needed.
+
+During a game, tap **×** at the top right of New game to return to the same table. Escape works on a keyboard. Only Deal cards starts a new hand.
 
 Choose opponents and deal. Pick an opponent and any card you hold, then confirm the request. Take every matching card and go again. A miss means drawing one card if possible. Catch the requested rank to continue. Four of a kind scores a book. The most books wins, including ties.
 
