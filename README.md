@@ -1,6 +1,9 @@
 # Go Fish · Koi Garden
 
-Playable development build v0.1.1. One player faces one to three computer opponents. Difficulty is under review.
+Playable development build v0.1.2. One player faces one to three computer opponents. Difficulty is under review.
+[Victory on desktop](screenshots/victory.jpg) · [Shared victory on phone](screenshots/shared.jpg)
+
+The winning seats turn gold. The lotus and final scores remain visible after the petals fall. Reduced motion skips the animation.
 
 ## Play offline
 

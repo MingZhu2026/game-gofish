@@ -21,6 +21,7 @@ with sync_playwright() as p:
             }
           }).observe(document.querySelector('#seats'),{childList:true})
         }""")
+        if n==3:page.emulate_media(reduced_motion='reduce')
         page.click('#start')
         for j in range(200):
             try:page.wait_for_selector('#ask:enabled,.seat:enabled')
@@ -37,6 +38,12 @@ with sync_playwright() as p:
         assert page.is_visible('#review'),errors
         result=page.inner_text('#message')
         print(n,j,result,errors)
+        assert page.is_visible('#victory')
+        assert page.locator('.champion').count()==(2 if n==4 else 1)
+        assert page.inner_text('#champions')=={2:'You win!',3:'Alice wins!',4:'Alice & Charlie'}[n]
+        if n==3:assert not page.locator('#blossoms i').count()
+        page.wait_for_timeout(1500)
+        page.screenshot(path='/tmp/finish'+str(n)+'.jpg',full_page=True)
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
         page.click('#historyBtn')
         assert page.evaluate('window.botAsks>0 && window.conflicts===0')

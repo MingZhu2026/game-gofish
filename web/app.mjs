@@ -165,6 +165,28 @@ async function resolve(a){
   selected=target=null
   $('newGame').disabled=$('historyBtn').disabled=false
 }
+function celebrate(){
+  const winners=g.winners
+  const shared=winners.length>1
+  const title=shared?winners.map(i=>names[i]).join(' & '):winners[0]===0?'You win!':names[winners[0]]+' wins!'
+  $('honor').textContent=shared?'Shared victory':'Winner'
+  $('champions').textContent=title
+  $('points').textContent=g.scores[winners[0]]+' books'+(shared?' each':'')
+  $('standings').textContent=scores()
+  for(const i of winners)(i?seat(i):$('mine')).classList.add('champion')
+  document.querySelector('main').classList.add('finished')
+  $('victory').hidden=false
+  $('victory').scrollIntoView({block:'nearest'})
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  // Decorative motion never consumes a deal or decision random stream.
+  for(let j=0;j<48;j++){
+    const petal=document.createElement('i')
+    petal.style.cssText=`left:${(j*37)%100}%;--sway:${(j*47)%160-80}px;--delay:${j*23}ms;--time:${2400+j*67%1200}ms`
+    petal.onanimationend=()=>petal.remove()
+    $('blossoms').append(petal)
+  }
+}
+
 async function advance(){
   const id=run
   while(id===run){
@@ -175,6 +197,7 @@ async function advance(){
       mode='end'
       table()
       status((g.winners.length>1?'Shared win · ':'Winner · ')+g.winners.map(x=>names[x]).join(' & ')+' · '+scores())
+      celebrate()
       button('New game',true)
       $('save').hidden=$('review').hidden=false
       return
@@ -206,6 +229,10 @@ $('ask').onclick=async()=>{
   advance()
 }
 function begin(replay=false){
+  $('blossoms').replaceChildren()
+  $('victory').hidden=true
+  $('mine').classList.remove('champion')
+  document.querySelector('main').classList.remove('finished')
   run++
   replaying=replay
   position=0
@@ -264,7 +291,7 @@ $('historyBtn').onclick=()=>{
 }
 $('save').onclick=()=>{
   const a=document.createElement('a')
-  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.1.1'}
+  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.1.2'}
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
   a.download='go-fish-'+config.seed+'.json'
   a.click()

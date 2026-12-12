@@ -80,8 +80,62 @@ footer{gap:6px;font-size:12px}footer>*{padding:7px}
 .fan .kings{display:flex}.fan .kings img{width:clamp(30px,5vw,66px);border-radius:4px}.fan .kings img+img{margin-left:-1.5vw}.seat.active .fan .kings{max-width:100%;justify-content:center}@media(max-width:500px){.fan .kings img{width:26px}.fan .kings img+img{margin-left:-6px}}
 </style>
 <header><strong>Go Fish</strong><small>KOI GARDEN</small><button id="historyBtn">History</button></header>
+<style>
+main.finished #pool,main.finished #hand,main.finished #message{display:none}
+main.finished #player{margin:10px auto}
+.finished .champion span,.finished #mine.champion{
+  color:#382005;background:linear-gradient(115deg,#e9ae46,#fff2af 50%,#eeb654);
+  border:2px solid #fff4bd;box-shadow:0 0 18px #f8bb5799
+}
+#victory{
+  width:min(94vw,530px);position:relative;isolation:isolate;
+  padding:15px 10px 20px;margin:16px auto 8px;
+  border:1px solid #efc375;border-radius:58px 12px;
+  background:radial-gradient(ellipse at top,#236f58,#033b33 60%,#012821);
+  box-shadow:0 0 0 4px #042d28,0 0 0 5px #b89356,0 12px 32px #001b1abc;
+  color:#fff1cc
+}
+#victory svg{width:142px;display:block;margin:auto;filter:drop-shadow(0 0 9px #ffd57955)}
+#honor{font:600 12px system-ui;letter-spacing:4px;text-transform:uppercase;color:#ffde8a}
+#victory h2{margin:6px 0 8px;font:normal clamp(29px,6vw,50px)/1.12 Georgia,serif;color:#fff6d8;text-wrap:balance}
+#points{font-size:19px;color:#ffe09b}
+#standings{margin-top:12px;font:14px system-ui;color:#e4f6ee;text-wrap:balance}
+#blossoms{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+#blossoms i{position:absolute;top:-26px;border-radius:85% 12% 75% 30%;width:11px;height:17px;background:linear-gradient(140deg,#fff8d9,#ff8d9b);opacity:0}
+#blossoms i:nth-child(3n){background:linear-gradient(140deg,#fff6bf,#e9a832);height:12px;width:8px}
+@media(prefers-reduced-motion:no-preference){
+  #victory{animation:bloom .65s ease-out}
+  #blossoms i{animation:drift var(--time) var(--delay) linear both}
+  @keyframes bloom{from{opacity:0;transform:translateY(14px) scale(.93)}}
+  @keyframes drift{
+    0%{opacity:0;transform:translate(0,0)}
+    12%{opacity:.95}
+    48%{transform:translate(var(--sway),50vh) rotate(235deg) rotateY(140deg)}
+    80%{opacity:.8}
+    100%{opacity:0;transform:translate(0,108vh) rotate(520deg) rotateY(320deg)}
+  }
+}
+</style>
+<div id="blossoms" aria-hidden="true"></div>
 <main>
 <div id="tally"></div><div id="seats"></div>
+<section id="victory" hidden role="status" aria-atomic="true">
+<svg viewBox="0 0 180 74" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7c1"/><stop offset="1" stop-color="#db9235"/></linearGradient>
+    <g id="leaf"><path d="M90 59 Q60 62 52 21 Q79 29 90 59" fill="#ffb778"/>
+      <path d="M89 60 Q60 70 36 38 Q67 36 89 60" fill="#e78659"/>
+      <path d="M29 48 Q50 71 90 66" stroke="#ebc276" fill="none"/>
+      <path d="M18 19l2 8 6 2-6 2-2 8-2-8-6-2 6-2Z" fill="#ffecaf"/></g>
+  </defs>
+  <g stroke="#ffe19a" stroke-width="1.5">
+    <use href="#leaf"/><use href="#leaf" transform="translate(180) scale(-1 1)"/>
+    <path d="M90 4 Q58 37 90 61 Q122 37 90 4Z" fill="url(#gold)"/>
+    <path d="M90 18 Q78 39 90 51 Q102 39 90 18Z" fill="#b45228"/>
+  </g>
+</svg>
+<div id="honor"></div><h2 id="champions"></h2><div id="points"></div><div id="standings"></div>
+</section>
 <div id="pool"><i class="back"></i><span id="count"></span></div>
 <div id="message" role="status"></div>
 <div id="player"><span id="mine"></span><div id="book"></div></div>
@@ -130,5 +184,5 @@ summary{cursor:pointer;color:#ffe5a4;margin:14px 0}
 #message{min-height:38px}#seats{align-items:flex-start}
 @media(max-width:680px){#seats{gap:4px}.seat span{padding:6px 2px;font-size:16px}.seat small{font-size:10px}.seat .fan{min-height:50px}.seat{width:31vw}.seat.active b,.seat b{font-size:12px;padding:4px 6px}footer{padding:8px 1vw}header{padding:6px 4vw}.face{width: min(18vw,90px)}}
 </style>
-<script src="game.js?v=0.1.1"></script>
+<script src="game.js?v=0.1.2"></script>
 </html>
