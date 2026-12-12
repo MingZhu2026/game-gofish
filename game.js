@@ -432,6 +432,7 @@ $('number').onchange=()=>[...$('levels').children].forEach((el,i)=>el.hidden=i>=
 function settings(){
   $('cancel').hidden=!g
   $('setup').showModal()
+  $('setup').scrollTop=0
 }
 $('newGame').onclick=settings
 $('setup').oncancel=e=>{if(!g)e.preventDefault()}
@@ -520,7 +521,7 @@ function renderHistory(){
 }
 $('save').onclick=()=>{
   const a=document.createElement('a')
-  const data={config,actions,events:g.events,starter:g.starter,revision,version:'1.0.0'}
+  const data={config,actions,events:g.events,starter:g.starter,revision,version:'1.0.1'}
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
   a.download='go-fish-'+config.seed+'.json'
   a.click()
