@@ -1,0 +1,26 @@
+{
+  "medium vs easy": {
+    "games": 500,
+    "winRate": 0.582,
+    "bySeat": [
+      0.6,
+      0.564
+    ],
+    "interval95": [
+      0.54,
+      0.626
+    ]
+  },
+  "hard vs medium": {
+    "games": 500,
+    "winRate": 0.566,
+    "bySeat": [
+      0.576,
+      0.556
+    ],
+    "interval95": [
+      0.52,
+      0.612
+    ]
+  }
+}

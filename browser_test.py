@@ -1,0 +1,57 @@
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    for n,width in [(4,390),(2,1440),(3,320)]:
+        page=b.new_page(viewport={'width':width,'height':844})
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(Path('web/index.html').resolve().as_uri() if '--offline' in sys.argv else 'http://localhost:3000')
+        page.set_default_timeout(8000)
+        page.select_option('#number',str(n-1))
+        page.evaluate("document.querySelector('#seed').value=17;document.querySelector('#speed').value='0'")
+        page.click('#start')
+        for j in range(200):
+            try:page.wait_for_selector('#ask:enabled,.seat:enabled')
+            except:
+                print(errors,page.inner_text('#message'));raise
+            if page.is_visible('#review'):break
+            if j==1:page.screenshot(path='/tmp/play'+str(n)+'.jpg',full_page=True)
+            page.evaluate("""()=>{
+              const pick=selector=>{const els=document.querySelectorAll(selector); els[Math.floor(((window.step=(window.step||0)+0.61803398875)%1)*els.length)]?.click()}
+              pick('.seat:enabled')
+              pick('.face:enabled')
+              document.querySelector('#ask').click()
+            }""")
+        assert page.is_visible('#review'),errors
+        result=page.inner_text('#message')
+        print(n,j,result,errors)
+        assert page.evaluate('document.body.scrollWidth<=innerWidth')
+        page.click('#historyBtn')
+        page.locator('#events select').first.select_option('Clever')
+        page.locator('#events select').first.select_option('')
+        page.keyboard.press('Escape')
+        page.click('#review')
+        page.wait_for_selector('#review',timeout=20000)
+        assert page.inner_text('#message')==result
+        assert not errors
+        page.close()
+    page=b.new_page(viewport={'width':390,'height':844})
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(Path('web/index.html').resolve().as_uri() if '--offline' in sys.argv else 'http://localhost:3000')
+    page.locator('summary').click()
+    page.fill('#seed','222')
+    page.click('#start')
+    page.click('[data-seat="1"]')
+    page.click('[data-card="C10"]')
+    assert page.locator('.face[aria-pressed=true]').count()==2
+    page.click('#ask')
+    page.wait_for_selector('body > img')
+    page.wait_for_function("document.querySelector('#message').textContent.includes('collected')")
+    assert page.locator('.face[aria-pressed=true]').count()==4
+    page.wait_for_selector('#book .stack')
+    page.wait_for_selector('.seat:enabled')
+    assert page.locator('.face').count()==3
+    assert not errors
+    print('Animated transfer and book passed')

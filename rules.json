@@ -1,0 +1,14 @@
+{
+  "name": "Enhanced Classic Go Fish",
+  "version": "1.0.0",
+  "players": {"human": 1, "computers": [1,2,3], "difficultyPerOpponent": ["easy","medium","hard"]},
+  "deck": {"cards":52,"jokers":0,"ranks":13,"suits":4},
+  "deal": {"cardsEachByPlayerCount":{"2":7,"3":7,"4":5},"firstPlayer":"seeded_random","remainder":"pond"},
+  "ask": {"target":"other_nonempty_hand","rank":"held_by_requester","match":"transfer_all_and_continue"},
+  "miss": {"draw":1,"requestedRank":"continue","otherRank":"pass_clockwise","emptyPond":"pass_clockwise"},
+  "emptyHandBeforeAction": {"pondAvailable":"draw_one","emptyPond":"skip"},
+  "books": {"equalRanksRequired":4,"collect":"immediately_including_deal","points":1,"endAt":13,"winners":"all_highest_scores"},
+  "visibility": {"public":["hand_counts","requests","transfers_by_rank_and_count","draw_occurred","lucky_catch_rank","books"],"private":["hand","other_draw_ranks"],"sameRestrictionsForBots":true},
+  "assistance":"light",
+  "feedback":{"subject":"computer_move","storage":"local","sharing":"explicit_copy"}
+}

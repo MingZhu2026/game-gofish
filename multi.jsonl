@@ -1,0 +1,6 @@
+{"n":3,"level":"easy","games":300,"wins":0.075,"books":2.6466666666666665,"tableHitRate":0.4457494066816771,"meanLongestStreak":5.123333333333333,"meanRequests":54.776666666666664,"stalls":0}
+{"n":3,"level":"medium","games":300,"wins":0.3333333333333333,"books":4.333333333333333,"tableHitRate":0.4537799743730551,"meanLongestStreak":5.18,"meanRequests":54.63,"stalls":0}
+{"n":3,"level":"hard","games":300,"wins":0.55,"books":5.633333333333334,"tableHitRate":0.4605271241629293,"meanLongestStreak":5.326666666666667,"meanRequests":54.25666666666667,"stalls":0}
+{"n":4,"level":"easy","games":400,"wins":0.05208333333333333,"books":1.75,"tableHitRate":0.45043719865980225,"meanLongestStreak":4.8375,"meanRequests":61.185,"stalls":0}
+{"n":4,"level":"medium","games":400,"wins":0.24999999999999997,"books":3.25,"tableHitRate":0.4633943427620632,"meanLongestStreak":4.82,"meanRequests":60.1,"stalls":0}
+{"n":4,"level":"hard","games":400,"wins":0.6250000000000001,"books":4.7825,"tableHitRate":0.47201813678156096,"meanLongestStreak":5.01,"meanRequests":59.5475,"stalls":0}
