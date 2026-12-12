@@ -11,6 +11,16 @@ with sync_playwright() as p:
         page.set_default_timeout(8000)
         page.select_option('#number',str(n-1))
         page.evaluate("document.querySelector('#seed').value=17;document.querySelector('#speed').value='0'")
+        page.evaluate("""()=>{
+          window.botAsks=0
+          window.conflicts=0
+          new MutationObserver(()=>{
+            if(document.querySelector('.seat.active')){
+              window.botAsks++
+              if(document.querySelector('.seat[aria-pressed=true]')||document.querySelectorAll('.seat.active').length!==1)window.conflicts++
+            }
+          }).observe(document.querySelector('#seats'),{childList:true})
+        }""")
         page.click('#start')
         for j in range(200):
             try:page.wait_for_selector('#ask:enabled,.seat:enabled')
@@ -29,9 +39,13 @@ with sync_playwright() as p:
         print(n,j,result,errors)
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
         page.click('#historyBtn')
-        page.locator('#events select').first.select_option('Clever')
-        page.locator('#events select').first.select_option('')
+        assert page.evaluate('window.botAsks>0 && window.conflicts===0')
+        assert 'asked' in page.inner_text('#events')
+        assert not page.locator('#events :is(select,button,input,a)').count()
         page.keyboard.press('Escape')
+        with page.expect_download() as download:
+            page.click('#save')
+        assert download.value.suggested_filename.endswith('.json')
         page.click('#review')
         page.wait_for_selector('#review',timeout=20000)
         assert page.inner_text('#message')==result
@@ -44,6 +58,7 @@ with sync_playwright() as p:
     page.fill('#seed','222')
     page.click('#start')
     page.click('[data-seat="1"]')
+    assert page.locator('.seat[aria-pressed=true]').count()==1
     page.click('[data-card="C10"]')
     assert page.locator('.face[aria-pressed=true]').count()==2
     page.click('#ask')

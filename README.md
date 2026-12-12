@@ -1,6 +1,6 @@
 # Go Fish · Koi Garden
 
-Playable development build v0.1.0. One player faces one to three computer opponents. Difficulty is under review.
+Playable development build v0.1.1. One player faces one to three computer opponents. Difficulty is under review.
 
 ## Play offline
 
@@ -10,8 +10,8 @@ Choose opponents and deal. Pick an opponent and any card you hold, then confirm 
 
 - For a quick example use three opponents and enter **222** under Practice settings. Ask Alice for 10s. To compare difficulty, repeat a deal with the same player count and change one level.
 - Easy chooses uniformly. Medium weighs recent public evidence. Hard tracks positive and negative evidence, prioritizes sets and considers hand sizes. Memory defaults to 0, 4 and 40 requests respectively. These policies are experimental.
-- History provides Light assistance, statistics and local move ratings. Copy rating exports just that request and rating with policy metadata. Ratings do not affect play. Browser storage availability varies for local files.
-- After the final book, choose Replay or save the complete trace from History. Saved traces include the deal seed and can reconstruct hidden hands. Keep them private if needed. There is no saved-file import in this build.
+- History provides a read-only summary of scores, statistics and public moves. During computer turns only the active player is highlighted.
+- After the final book, choose Replay or Save replay below the table. Saved traces include the deal seed and can reconstruct hidden hands. Keep them private if needed. There is no saved-file import in this build.
 - If all possible targets have empty hands, play passes to the next player for a refill. This edge case is under review.
 
 ## Reproduce the checks

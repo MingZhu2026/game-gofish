@@ -230,7 +230,7 @@ async function resolve(a){
   $('newGame').disabled=$('historyBtn').disabled=true
   button('Playing…')
   selected=to===0||i===0?r:null
-  target=to
+  target=i===0?to:null
   paint()
   status((i?names[i]+' asks ':'You ask ')+(to?names[to]:'you')+' for '+plural(r)+'.')
   await wait(1150)
@@ -242,8 +242,9 @@ async function resolve(a){
   const events=g.events.slice(from)
   const e=events[0]
   const answer=given.length?given.length+' × '+r.toUpperCase():'Go Fish!'
-  badge(to,answer)
-  status(given.length?names[to]+(to?' gives ':' give ')+given.length+' to '+(i?names[i]:'you')+'.':pond?'Go Fish! Draw one card.':'Go Fish! The pond is empty.')
+  if(i===0)badge(to,answer)
+  const reply=names[to]+(to?' says':' say')+' “Go Fish!”'
+  status(given.length?names[to]+(to?' gives ':' give ')+answer+' to '+(i?names[i]:'you')+'.':reply+(pond?'':' The pond is empty.'))
   await wait(900)
   async function transfer(c,receiver,source){
     const own=source===0
@@ -305,7 +306,7 @@ async function advance(){
       table()
       status((g.winners.length>1?'Shared win · ':'Winner · ')+g.winners.map(x=>names[x]).join(' & ')+' · '+scores())
       button('New game',true)
-      $('review').hidden=false
+      $('save').hidden=$('review').hidden=false
       return
     }
     if(!replaying&&!i){
@@ -340,7 +341,7 @@ function begin(replay=false){
   position=0
   if(!replay)actions=[]
   selected=target=pending=null
-  $('review').hidden=true
+  $('save').hidden=$('review').hidden=true
   g=new Game(config.seed,config.levels.length)
   streams=config.botSeeds.map(random)
   mode='busy'
@@ -375,31 +376,10 @@ $('start').onclick=()=>{
 }
 $('help').onclick=()=>$('rules').showModal()
 document.querySelectorAll('.close').forEach(el=>el.onclick=()=>el.closest('dialog').close())
-function rating(row,e,index){
-  const key='gofish-'+config.id+'-'+index
-  row.insertAdjacentHTML('beforeend','<br><select aria-label="Rate move"><option value="">Rate move</option><option>Clever</option><option>Questionable</option><option>Felt unfair</option></select><button>Copy rating</button><small></small>')
-  const sel=row.querySelector('select'),copy=row.querySelector('button'),note=row.querySelector('small')
-  try{sel.value=localStorage.getItem(key)||''}catch{note.textContent='Storage unavailable'}
-  copy.disabled=!sel.value
-  sel.onchange=()=>{
-    copy.disabled=!sel.value
-    try{
-      if(sel.value)localStorage.setItem(key,sel.value)
-      else localStorage.removeItem(key)
-      note.textContent=sel.value?'Saved locally':'Removed'
-    }catch{note.textContent='Storage unavailable'}
-  }
-  copy.onclick=async()=>{
-    const report=JSON.stringify({decision:index,seat:names[e.i],target:names[e.to],rank:e.r,policy:revision,
-      difficulty:config.levels[e.i],assistance:'Light',rating:sel.value})
-    try{await navigator.clipboard.writeText(report);note.textContent='Copied'}
-    catch{note.textContent=report}
-  }
-}
 $('historyBtn').onclick=()=>{
   const list=$('events')
   const asks=g.events.filter(e=>e.type==='ask')
-  list.innerHTML='<small>Light · Ratings stay local. Choose Rate move again to delete.</small><p>'+scores()+'</p>'
+  list.innerHTML='<small>Light assistance · Visible moves</small><p>'+scores()+'</p>'
   for(const [i,level] of config.levels.entries()){
     const rows=asks.filter(e=>e.i===i)
     list.insertAdjacentHTML('beforeend',`<small>${names[i]} · ${level} · ${rows.filter(e=>e.count).length}/${rows.length} successful asks · ${rows.filter(e=>e.lucky).length} lucky</small><br>`)
@@ -407,20 +387,18 @@ $('historyBtn').onclick=()=>{
   g.events.forEach((e,index)=>{
     const row=document.createElement('p')
     row.textContent=(index+1)+'. '+describe(e)
-    if(e.type==='ask'&&e.i)rating(row,e,index+1)
     list.append(row)
   })
-  if(g.over){
-    list.insertAdjacentHTML('beforeend','<p>Practice deal '+config.seed+'</p><button>Save replay</button>')
-    list.lastElementChild.onclick=()=>{
-      const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([JSON.stringify({config,actions,events:g.events,starter:g.starter,revision,version:'0.1.0'})],{type:'application/json'}))
-      a.download='go-fish-'+config.seed+'.json'
-      a.click()
-      setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-    }
-  }
+  if(g.over)list.insertAdjacentHTML('beforeend','<p>Practice deal '+config.seed+'</p>')
   $('log').showModal()
+}
+$('save').onclick=()=>{
+  const a=document.createElement('a')
+  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.1.1'}
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+  a.download='go-fish-'+config.seed+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 settings()
 
