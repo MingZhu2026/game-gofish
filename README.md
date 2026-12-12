@@ -1,5 +1,7 @@
 # Go Fish · Koi Garden
 
+**[▶ Play Go Fish in your browser](https://mingzhu2026.github.io/game-gofish/)** · No installation or GitHub account needed.
+
 Playable development build v0.1.2. One player faces one to three computer opponents. Difficulty is under review.
 [Victory on desktop](screenshots/victory.jpg) · [Shared victory on phone](screenshots/shared.jpg)
 
