@@ -12,6 +12,46 @@ function check(g){
 }
 assert.equal(new Game(491,4).books[0][0],'5')
 for(const c of deck)assert(readFileSync('web/cards/'+c+'.svg').length)
+// Deal 44417: Bob has no 5s. The next pond card completes our book.
+{
+  const g=new Game(44417,4)
+  assert.equal(g.turn,0)
+  assert.deepEqual(matching(g.hands[0],'5'),['H5','S5','C5'])
+  assert.deepEqual(matching(g.hands[2],'5'),[])
+  assert.equal(g.pond[0],'D5')
+  g.ask({to:2,r:'5'})
+  assert.deepEqual(g.events,[
+    {type:'ask',i:0,to:2,r:'5',count:0,drew:true,lucky:true},
+    {type:'book',i:0,r:'5'}
+  ])
+  assert.deepEqual(g.books[0],['5'])
+  assert.deepEqual(g.hands[0],['Dj','H2'])
+  assert.equal(g.pond.length,31)
+  assert.equal(g.turn,0)
+  check(g)
+  g.ask({to:1,r:'2'})
+  assert.equal(g.events[2].i,0)
+  assert(g.hands[0].includes('C2'))
+  check(g)
+}
+
+// Isolate the last-card and refill boundaries while conserving all 52 cards.
+for(const keepCard of [true,false])for(const lastDraw of [true,false]){
+  const g=new Game(44417,4)
+  const extra=g.hands[0].splice(0,keepCard?1:2)
+  g.hands[1].push(...extra)
+  if(lastDraw)g.hands[1].push(...g.pond.splice(1))
+  g.collect(1)
+  check(g)
+  const start=g.events.length
+  g.ask({to:2,r:'5'})
+  const follow=keepCard?[]:[lastDraw?'skip':'refill']
+  assert.deepEqual(g.events.slice(start).map(e=>e.type),['ask','book',...follow])
+  assert.equal(g.turn,!keepCard&&lastDraw?1:0)
+  if(!keepCard&&!lastDraw)assert.deepEqual(g.hands[0],['S3'])
+  check(g)
+}
+
 const seen=new Set()
 for(const n of [2,3,4])for(let seed=0;seed<150;seed++){
   const g=new Game(seed,n), replay=new Game(seed,n)

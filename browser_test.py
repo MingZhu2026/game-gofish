@@ -77,3 +77,42 @@ with sync_playwright() as p:
     assert page.locator('.face').count()==3
     assert not errors
     print('Animated transfer and book passed')
+
+    # Lucky catch from Bob must leave the human able to act after collecting.
+    page.close()
+    for width in (390, 1440):
+        page=b.new_page(viewport={'width':width,'height':844})
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(Path('web/index.html').resolve().as_uri() if '--offline' in sys.argv else 'http://localhost:3000')
+        page.locator('summary').click()
+        page.fill('#seed','44417')
+        page.click('#start')
+        page.select_option('#speed','0' if width==1440 else '.42')
+        page.click('[data-seat="2"]')
+        page.click('[data-card="H5"]')
+        assert page.inner_text('#ask')=='Ask Bob for 5s'
+        assert page.locator('.face[aria-pressed=true]').count()==3
+        page.click('#ask')
+        if width==390:
+            page.wait_for_function("document.querySelector('#message').textContent.includes('Lucky catch')")
+            assert page.locator('[data-card="D5"]').count()==1
+        page.wait_for_selector('#book .stack')
+        page.wait_for_selector('.seat:enabled',timeout=5000)
+        assert 'Your turn' in page.inner_text('#tally')
+        assert page.locator('.seat.active').count()==0
+        assert page.locator('.face:enabled').count()==2
+        assert page.inner_text('#book')=='5'
+        assert page.inner_text('#count')=='Pond · 31'
+        page.click('[data-seat="1"]')
+        page.click('[data-card="H2"]')
+        page.click('#ask')
+        page.wait_for_selector('[data-card="C2"]')
+        page.wait_for_selector('.seat:enabled')
+        page.click('#historyBtn')
+        moves=page.locator('#events p').all_inner_texts()
+        assert moves[1:]==['1. You asked Bob for 5s. Lucky catch!',
+                           '2. You collected 5s.',
+                           '3. You asked Alice for 2s. Received 1.'],moves
+        assert not errors
+        page.close()
+    print('Lucky catch, book of 5s and consecutive human requests passed')
