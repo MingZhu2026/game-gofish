@@ -200,7 +200,6 @@ function describe(e){
     (count?'Received '+count+'.':lucky?'Lucky catch!':drew?'Go Fish! Drew one.':'No match. Pond empty.')
 }
 function table(hands=g.hands,books=g.books,pond=g.pond.length,active=g.turn){
-  $('advisorBtn').disabled=mode!=='choose'||replaying
   $('tally').textContent=(replaying?'Replay · ':'')+books.flat().length+' of 13 books · '+(g.over&&mode==='end'?'Final scores':active?names[active]+'’s turn':'Your turn')
   $('seats').innerHTML=hands.map((h,i)=>{
     if(!i)return ''
@@ -273,7 +272,8 @@ async function resolve(a){
   const given=matching(hands[to],r)
   const drawn=g.pond[0]
   mode='busy'
-  $('newGame').disabled=$('historyBtn').disabled=true
+  if($('advisor').open)renderAdvice()
+  $('newGame').disabled=true
   button('Playing…')
   selected=to===0||i===0?r:null
   target=i===0?to:null
@@ -339,7 +339,8 @@ async function resolve(a){
   }
   if(given.length&&!events.some(x=>x.type==='book'))await wait(900)
   selected=target=null
-  $('newGame').disabled=$('historyBtn').disabled=false
+  updatePanels()
+  $('newGame').disabled=false
 }
 function celebrate(){
   const winners=g.winners
@@ -366,11 +367,12 @@ function celebrate(){
 async function advance(){
   const id=run
   while(id===run){
-    while(document.querySelector('dialog[open]')&&id===run)await new Promise(resolve=>setTimeout(resolve,100))
+    while(document.querySelector('#setup[open],#rules[open]')&&id===run)await new Promise(resolve=>setTimeout(resolve,100))
     if(id!==run)return
     const i=g.turn
     if(g.over){
       mode='end'
+      if($('advisor').open)renderAdvice()
       table()
       status((g.winners.length>1?'Shared win · ':'Winner · ')+g.winners.map(x=>names[x]).join(' & ')+' · '+scores())
       celebrate()
@@ -380,12 +382,14 @@ async function advance(){
     }
     if(!replaying&&!i){
       mode='choose'
+      if($('advisor').open)renderAdvice()
       prompt()
       return
     }
     const a=replaying?actions[position]:choose(g.view(i),config.levels[i],streams[i],config.memory[config.levels[i]])
     if(!replaying&&!a.to&&matching(g.hands[0],a.r).length){
       mode='give'
+      if($('advisor').open)renderAdvice()
       pending=a
       selected=a.r
       table()
@@ -418,6 +422,7 @@ function begin(replay=false){
   g=new Game(config.seed,config.levels.length)
   streams=config.botSeeds.map(random)
   mode='busy'
+  updatePanels()
   table()
   advance()
 }
@@ -425,7 +430,6 @@ $('review').onclick=()=>begin(true)
 $('levels').innerHTML=names.slice(1).map((name,i)=>`<label>${name}<select>${['easy','medium','hard'].map((v,j)=>`<option value="${v}" ${i===j?'selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select></label>`).join('')
 $('number').onchange=()=>[...$('levels').children].forEach((el,i)=>el.hidden=i>=Number($('number').value))
 function settings(){
-  if(g)$('assistance').value=assistance
   $('cancel').hidden=!g
   $('setup').showModal()
 }
@@ -445,30 +449,41 @@ $('start').onclick=()=>{
   const seed=$('seed').value===''?crypto.getRandomValues(new Uint32Array(1))[0]:Number($('seed').value)
   config={seed,levels,memory:{easy:0,medium:+$('medium').value,hard:+$('hard').value},
     botSeeds:levels.map((_,i)=>(seed*5+i+1)>>>0),id:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}
-  assistance=$('assistance').value
-  $('advisorBtn').classList.toggle('smart',assistance==='intelligent')
   $('setup').close()
   begin()
 }
 $('help').onclick=()=>$('rules').showModal()
 document.querySelectorAll('.close').forEach(el=>el.onclick=()=>el.closest('dialog').close())
 // All presentation and preselection stay outside the scoring module.
-let assistance='light'
+// The engine resolves before the animations finish. Publish only completed moves.
+let visible
+function updatePanels(){
+  visible=g.view(0)
+  if($('log').open)renderHistory()
+  if($('advisor').open)renderAdvice()
+}
 function renderAdvice(){
-  const smart=assistance==='intelligent'
-  $('advisorBtn').classList.toggle('smart',smart)
-  $('advisorTitle').textContent=smart?'Intelligent Advisor':'Advisor'
-  $('lightPanel').hidden=smart
-  $('smartPanel').hidden=!smart
+  const view=visible
+  const selectable=mode==='choose'&&!replaying
   $('suggestions').replaceChildren()
-  if(!smart)return
-  const view=g.view(0)
+  if(mode==='end'||view.books.flat().length===13){
+    $('adviceNote').textContent='All 13 books are complete. Open History to review the game.'
+    return
+  }
+  $('adviceNote').textContent=selectable?
+    'Based on your hand and the last four requests. Select a suggestion, then confirm at the table.':
+    mode==='give'?'Close Advisor and give the requested cards. Suggestions will update after the transfer.':
+    replaying?'Replay · Suggestions reflect the last completed move.':
+    'Preview based on the last completed move. Suggestions update automatically and become selectable on your turn.'
+  if(mode==='give')return
   advise(view).forEach((item,index)=>{
     const choice=document.createElement('button')
     choice.className='choice'
+    choice.disabled=!selectable
     choice.innerHTML=`<em>${index+1}</em><b>Ask ${names[item.to]} for ${plural(item.r)}</b><small></small>`
     choice.querySelector('small').textContent=explain(item,names,plural)
     choice.onclick=()=>{
+      if(mode!=='choose'||replaying||view!==visible)return
       $('advisor').close()
       target=item.to
       selected=item.r
@@ -480,42 +495,32 @@ function renderAdvice(){
   })
 }
 $('advisorBtn').onclick=()=>{
-  if(mode!=='choose'||replaying)return
   renderAdvice()
   $('advisor').showModal()
 }
-function setAssistance(value){
-  assistance=value
-  $('assistance').value=value
-  renderAdvice()
-}
-$('enableAdvice').onclick=()=>{
-  setAssistance('intelligent')
-  $('suggestions').firstElementChild.focus()
-}
-$('disableAdvice').onclick=()=>{
-  setAssistance('light')
-  $('advisor').close()
-}
 $('historyBtn').onclick=()=>{
+  renderHistory()
+  $('log').showModal()
+}
+function renderHistory(){
   const list=$('events')
-  const asks=g.events.filter(e=>e.type==='ask')
-  list.innerHTML='<small>Visible moves</small><p>'+scores()+'</p>'
+  const asks=visible.events.filter(e=>e.type==='ask')
+  const points=visible.books.map((books,i)=>names[i]+' '+books.length).join(' · ')
+  list.innerHTML='<small>Visible moves</small><p>'+points+'</p>'
   for(const [i,level] of config.levels.entries()){
     const rows=asks.filter(e=>e.i===i)
     list.insertAdjacentHTML('beforeend',`<small>${names[i]} · ${level} · ${rows.filter(e=>e.count).length}/${rows.length} successful asks · ${rows.filter(e=>e.lucky).length} lucky</small><br>`)
   }
-  g.events.forEach((e,index)=>{
+  visible.events.forEach((e,index)=>{
     const row=document.createElement('p')
     row.textContent=(index+1)+'. '+describe(e)
     list.append(row)
   })
-  if(g.over)list.insertAdjacentHTML('beforeend','<p>Practice deal '+config.seed+'</p>')
-  $('log').showModal()
+  if(visible.books.flat().length===13)list.insertAdjacentHTML('beforeend','<p>Practice deal '+config.seed+'</p>')
 }
 $('save').onclick=()=>{
   const a=document.createElement('a')
-  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.2.0'}
+  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.2.1'}
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
   a.download='go-fish-'+config.seed+'.json'
   a.click()

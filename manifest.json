@@ -1,6 +1,6 @@
 {
   "product": "game-gofish",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "stage": "playtest",
   "factory": "card-game-factory",
   "factoryBase": "0.1.0",
@@ -13,7 +13,7 @@
   "policy": 1,
   "sha256": {
     "rules.json": "7afb24eb72be567c4e3f516b59adb9c55d274d1d141da8b3d5802ccaf352f41d",
-    "web/app.mjs": "dd244e72d0bf42978ec003e503afa7640dec3a483e4a3b6e922cfb1586c15f67",
+    "web/app.mjs": "f4c20c84ea0b63e25f16dd92ff64edc45744b78025c5575f73d3d8901363220b",
     "web/cards/C10.svg": "a3c25e691b5637ef1787bd5d5491c9688bb2b69c8e0ec947a7fade586f0703dc",
     "web/cards/C2.svg": "ef21c0b586b1ef36de996f6b83f7e7750ba268d2ff249055110a9d007b992179",
     "web/cards/C3.svg": "6dd71c0b7cedf0e2ef9981d0b1e3751098ab1090a1d9704d29da31ab9351683c",
@@ -68,16 +68,16 @@
     "web/cards/Sk.svg": "d003f4667968ec68348c306377f27ea3c9a6b9aef3939f0d6839a2c479e6c850",
     "web/cards/Sq.svg": "4e1f1472b11c857bde7258a4c6e0e609a392e86957c97e5f36c9934dacecf7ff",
     "web/engine.mjs": "fbac3987b2342e3ad8a4db0ee6ec5d817b35fa0dcc09866dde1eff0564f41cf9",
-    "web/game.js": "2b11ee32d56814511f7c50e2806b70422ea846a9cf77028ff6a2e004b9bc99d8",
-    "web/index.html": "0c11c481e4b991212a37424dc5c1c78e35e505854967d2fe7b5600e3e5afb7cd",
+    "web/game.js": "1e67296eb68090af03e2d0cf669b500bf4f187687b38a296d91d5bcc873c2dec",
+    "web/index.html": "c46fc44ddf6e6854867cbda46e515c13feeedf8bc7f113c3de5010c850cd71a7",
     "web/policy.mjs": "c99f2ef669049fc1191d8e3b02a1733d37b60a8fd0a3253c5d7c5d99484b13e9",
     "web/pond.jpg": "bb99ccc4e11f5ff20baa09b9af06bb4ff294a4b2f782d221c4d1309452d46808",
     "web/wave.svg": "fdf4732a60ce4db64f030d0c4e4cb06e7c6cecda6accaac20d8f3ce8330cbdd3",
     "web/advisor.mjs": "f3ea388be1c8e527dfc334f7f00bd0382d80e1bc47e31f4053a06d19422deee7"
   },
-  "uiRevision": "Text-only history supersedes the feedback provision of rules 1.0.0. Only the acting seat is highlighted on computer turns. Gold lotus celebration for all winning seats with reduced motion support. Optional Intelligent Advisor panel. Light remains the default.",
+  "uiRevision": "Text-only history supersedes the feedback provision of rules 1.0.0. Only the acting seat is highlighted on computer turns. Gold lotus celebration for all winning seats with reduced motion support. Advisor and History open directly without an assistance setting.",
   "assistance": [
-    "light",
-    "intelligent"
+    "history",
+    "advisor"
   ]
 }

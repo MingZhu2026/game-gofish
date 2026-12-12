@@ -9,16 +9,12 @@ with sync_playwright() as p:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto('http://localhost:3000')
-        assert page.input_value('#assistance')=='light'
-        if width==1440:page.select_option('#assistance','intelligent')
+        assert page.locator('#assistance,#enableAdvice,#disableAdvice').count()==0
         page.evaluate("document.querySelector('#seed').value=4;document.querySelector('#speed').value='0'")
         page.click('#start')
-        page.wait_for_selector('#advisorBtn:enabled')
+        page.wait_for_selector('.seat:enabled')
         if width!=320:
             page.click('#advisorBtn')
-            if width==390:
-                assert page.locator('.choice').count()==0
-                page.click('#enableAdvice')
             assert page.locator('.choice').count()==3
             assert page.inner_text('.choice:first-child b')=='Ask Charlie for 8s'
             assert 'Charlie asked for 8s' in page.inner_text('.choice:first-child small')
@@ -31,7 +27,7 @@ with sync_playwright() as p:
             page.locator('.choice').first.click()
             assert page.inner_text('#ask')=='Ask Charlie for 8s'
             page.click('#advisorBtn')
-            page.click('#disableAdvice')
+            page.click('#advisor .close')
             assert page.inner_text('#ask')=='Ask Charlie for 8s'
         else:
             page.click('[data-seat="3"]')
@@ -43,4 +39,23 @@ with sync_playwright() as p:
         assert not errors
         page.close()
     assert outcomes[0]==outcomes[1]==outcomes[2]
-    print('Advisor modes, stable choices, confirmation and matching control history passed')
+    print('Direct access, stable choices, confirmation and matching control history passed')
+    for panel in ('advisor','log'):
+        page=b.new_page(viewport={'width':390,'height':844})
+        page.set_default_timeout(25000)
+        page.goto('http://localhost:3000')
+        page.evaluate("document.querySelector('#seed').value=4;document.querySelector('#speed').value='.42'")
+        page.click('#start')
+        page.click('#advisorBtn' if panel=='advisor' else '#historyBtn')
+        if panel=='advisor':
+            assert page.locator('.choice:enabled').count()==0
+            page.wait_for_selector('.choice:enabled')
+            assert 'Charlie asked for 8s' in page.inner_text('.choice:first-child small')
+        else:
+            assert 'Charlie asked' not in page.inner_text('#events')
+            page.wait_for_function("document.querySelector('#events').textContent.includes('Charlie asked')")
+            assert page.locator('#events button').count()==0
+        page.keyboard.press('Escape')
+        page.wait_for_selector('.seat:enabled')
+        page.close()
+    print('Live Advisor and History during computer turns passed')

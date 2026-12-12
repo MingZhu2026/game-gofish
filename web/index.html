@@ -79,7 +79,7 @@ footer{gap:6px;font-size:12px}footer>*{padding:7px}
 .seat.active span{background:#a52d18;border:2px solid #ffdc79;box-shadow:0 0 14px #ffd56588}.seat.active .fan{filter:drop-shadow(0 0 6px gold)}.seat.active b{font-size:14px}.seat .shelf{flex-wrap:wrap}.stack img{max-width:100%} @media(max-width:440px){.seat .stack{width:18px;height:27px;font-size:14px}.seat .shelf{gap:5px}footer{flex-wrap:wrap}}
 .fan .kings{display:flex}.fan .kings img{width:clamp(30px,5vw,66px);border-radius:4px}.fan .kings img+img{margin-left:-1.5vw}.seat.active .fan .kings{max-width:100%;justify-content:center}@media(max-width:500px){.fan .kings img{width:26px}.fan .kings img+img{margin-left:-6px}}
 </style>
-<header><strong>Go Fish</strong><small>KOI GARDEN</small><nav><button id="advisorBtn" aria-haspopup="dialog" disabled>Advisor</button> <button id="historyBtn">History</button></nav></header>
+<header><strong>Go Fish</strong><small>KOI GARDEN</small><nav><button id="advisorBtn" aria-haspopup="dialog">Advisor</button> <button id="historyBtn">History</button></nav></header>
 <style>
 main.finished #pool,main.finished #hand,main.finished #message{display:none}
 main.finished #player{margin:10px auto}
@@ -155,30 +155,21 @@ main.finished #player{margin:10px auto}
     <label>Medium <input type="number" id="medium" required min="1" max="100" value="4"></label>
     <label>Hard <input type="number" id="hard" required min="1" max="100" value="40"></label>
   </details>
-  <p><label>Assistance <select id="assistance"><option value="light">Light · History</option><option value="intelligent">Intelligent Advisor</option></select></label></p>
   <button id="start">Deal cards</button> <button id="cancel" hidden>Resume</button>
 </dialog>
 <dialog id="advisor" aria-labelledby="advisorTitle">
   <button class="close" aria-label="Close advisor">Close</button>
   <div class="eyebrow">KOI GARDEN</div>
-  <h2 id="advisorTitle">Advisor</h2>
-  <div id="lightPanel">
-    <p>Light assistance keeps a record of visible moves in History.</p>
-    <p>Switch to Intelligent for up to three suggestions on your turn. You always choose what to ask.</p>
-    <button id="enableAdvice">Use Intelligent Advisor</button>
-  </div>
-  <div id="smartPanel" hidden>
-    <p>Based on your hand and the last four requests. Select a suggestion, then confirm at the table.</p>
-    <div id="suggestions"></div>
-    <button id="disableAdvice">Switch to Light</button>
-  </div>
+  <h2 id="advisorTitle">Intelligent Advisor</h2>
+  <p id="adviceNote" role="status"></p>
+  <div id="suggestions"></div>
 </dialog>
 <dialog id="log"><button class="close">Close</button><h2>History</h2><section id="events"></section></dialog>
 <dialog id="rules"><button class="close">Close</button><h2>How to play</h2>
 <p>Pick a player and a card in your hand. Ask for all their cards of that rank. If they have any, take them and ask again. You must also give every match when asked.</p>
 <p>Go Fish! If they have none, draw one. Catch the requested rank and go again. Otherwise play passes clockwise from you to Alice, then the next seat. An empty pond means a miss passes immediately.</p>
 <p>Four of a kind makes a book. Empty hands draw one before acting or skip if the pond is empty. If nobody can be asked, play passes. Most books wins after all 13 are collected. Tied leaders share victory.</p>
-<p>History shows scores, statistics and visible moves in order. Open Advisor on your turn to change assistance. Intelligent suggests requests without playing them.</p></dialog>
+<p>History shows scores, statistics and visible moves in order. Open Advisor anytime to review suggestions based on the latest completed move. On your turn, tap a suggestion to select it and confirm with Ask.</p></dialog>
 <style>
 [hidden]{display:none!important}
 body{margin:0}main{min-height:max(600px,calc(100svh - 120px))}
@@ -199,8 +190,6 @@ summary{cursor:pointer;color:#ffe5a4;margin:14px 0}
 #message{min-height:38px}#seats{align-items:flex-start}
 @media(max-width:680px){#seats{gap:4px}.seat span{padding:6px 2px;font-size:16px}.seat small{font-size:10px}.seat .fan{min-height:50px}.seat{width:31vw}.seat.active b,.seat b{font-size:12px;padding:4px 6px}footer{padding:8px 1vw}header{padding:6px 4vw}.face{width: min(18vw,90px)}}
 header nav button{padding:9px 14px}
-#advisorBtn:disabled{opacity:.58;cursor:default}
-#advisorBtn.smart{border-color:#ffde82;color:#ffde82;background:#164d40}
 #advisor{margin:auto 2vw auto auto;width:min(415px,96vw);padding:26px;background:linear-gradient(155deg,#105448,#022d2a 55%);box-shadow:0 16px 80px #00161399}
 #advisor::backdrop{background:#00161370}
 #advisor h2{font-size:30px;margin:5px 0}
@@ -211,9 +200,7 @@ header nav button{padding:9px 14px}
 .choice b{font:19px Georgia;color:#ffdf99;align-self:center}
 .choice em{font:16px/28px Georgia;text-align:center;border:1px solid #d6b06d;color:#ffdf99;border-radius:50%}
 .choice small{grid-column:2}
-#enableAdvice{background:#a52d18;padding:12px 20px}
-#disableAdvice{border:none;background:none;text-decoration:underline;color:#e6d5ae}
 @media(max-width:520px){#advisor{padding:18px;margin:auto}header nav button{padding:8px 10px;font-size:15px}#setup select{max-width:100%}}
 </style>
-<script src="game.js?v=0.2.0"></script>
+<script src="game.js?v=0.2.1"></script>
 </html>

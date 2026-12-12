@@ -2,7 +2,7 @@
 
 **[▶ Play Go Fish in your browser](https://mingzhu2026.github.io/game-gofish/)** · No installation or GitHub account needed.
 
-Playable development build v0.2.0. One player faces one to three computer opponents. Difficulty is under review.
+Playable development build v0.2.1. One player faces one to three computer opponents. Difficulty is under review.
 [Victory on desktop](screenshots/victory.jpg) · [Shared victory on phone](screenshots/shared.jpg)
 
 The winning seats turn gold. The lotus and final scores remain visible after the petals fall. Reduced motion skips the animation.
@@ -34,7 +34,7 @@ Card faces from game-war under CC0, with the dedication in web/cards/LICENSE. Ko
 
 [Desktop](screenshots/advisor.jpg) · [Phone](screenshots/advisor-phone.jpg)
 
-Light is the default. Choose Intelligent Advisor before dealing or open Advisor during your turn and switch it on. Tap a suggested move to select it. You can change either choice before pressing Ask. Switch back to Light in the panel. History remains text-only.
+Open Advisor or History directly during play. Advisor previews the latest completed move during computer turns and updates automatically. On your turn, tap a suggestion to select it. You can change either choice before pressing Ask. History remains text-only.
 
 Try practice deal 4 with three opponents at their default levels. After Charlie asks for 8s, open Advisor to see why that matters.
 
