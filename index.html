@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>Go Fish · Koi Garden</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#02302a url(pond.jpg) center/100% 100% fixed no-repeat;color:#fff6d8;font:16px Georgia,serif;text-align:center}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#063933;border:1px solid #d9bb78;border-radius:40px;padding:10px 18px}
+button:enabled:hover,select:hover{filter:brightness(1.2)}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+header,footer{display:flex;justify-content:space-between;align-items:center;padding:10px 4vw;background:#022a26e8}
+header strong{font-size:26px;font-weight:normal}small,footer,select,dialog button{font:14px system-ui}
+header small{margin-left:15px;letter-spacing:3px;color:#efd49c}
+main{min-height:max(630px,calc(100svh - 118px));display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;background:radial-gradient(ellipse,#012e2644 40%,transparent 70%)}
+#seats{display:flex;justify-content:center;gap:clamp(12px,6vw,105px)}
+.seat,.face{background:none;border:0;padding:0;border-radius:8px}
+.fan{display:flex;justify-content:center;padding:9px 0 3px}
+.back{display:block;width:clamp(37px,min(6vw,8.7vh),88px);aspect-ratio:5/7;border:3px solid #fff1be;box-shadow:inset 0 0 0 2px #987643,inset 0 0 0 4px #eddfaa,0 3px 7px #001a18;border-radius:7px;background:#198477 url(wave.svg) center/34px}
+.seat{width:clamp(130px,19vw,255px)}.fan i{flex:none;margin:0 clamp(-30px,-2.1vw,-13px);transform-origin:50% 93%;transform:rotate(calc(var(--i)*10deg))}
+.seat span,#mine,#message{display:block;position:relative;background:#042e29eb;border:1px solid #bfaa71;padding:6px 19px;border-radius:40px;font-size:21px}
+.seat small{display:block;font-size:13px}
+.seat[aria-pressed=true] span,#ask{background:linear-gradient(#d84b29,#a52110);border:2px solid #ffdd88;box-shadow:0 0 18px #ffc14d88,0 5px 12px #001a18}
+.seat[aria-pressed=true] .fan{filter:drop-shadow(0 0 8px gold)}
+#pool{position:relative;margin:18px auto 25px}
+#pool .back{width:clamp(65px,10vh,104px);position:relative;box-shadow:0 2px #967343,0 5px #fff1be,0 7px #967343,0 10px #fff1be,0 13px 14px #001a18}
+#pool:before{content:"";position:absolute;inset:23% -106% 0;border:2px solid #f4cf8499;border-radius:100%;box-shadow:0 0 0 10px #fad07122,0 0 0 12px #ffd58822,0 0 0 24px #ffd58811,0 0 0 25px #ffd58811}
+#count{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#063933;border:1px solid #f7d38a;border-radius:25px;padding:6px 13px}
+#message{font-size:18px;max-width:95%;border-color:transparent}
+#mine{font:14px system-ui;padding:4px 16px}
+#hand{display:flex;justify-content:safe center;width:100%;overflow:auto;padding:32px 12px 16px}
+.face{width:clamp(72px,min(16vw,16vh),160px);flex:none;transition:transform .2s;transform:translateY(calc(var(--d)*3px)) rotate(calc(var(--i)*3deg));box-shadow:0 4px 9px #001b18}
+.face+.face{margin-left:clamp(-28px,-3vw,-12px)}
+.face img{display:block;width:100%;border-radius:7px}
+.face[aria-pressed=true]{transform:translateY(-18px);box-shadow:0 0 0 4px #ffd565,0 0 17px gold;z-index:1}
+#hand.long .face{transform:none;width:90px;margin-right:10px}
+#ask{font-size:23px;padding:11px 39px;margin:4px auto 12px}
+dialog{background:#032e2a;color:inherit;border:1px solid #d9bb78;border-radius:20px;width:min(450px,94vw);text-align:left;padding:24px}
+dialog::backdrop{background:#001613ad}
+dialog button{margin:4px;padding:9px}
+dialog p{line-height:1.5}
+footer{flex-wrap:wrap;justify-content:center;gap:14px}
+footer>*{padding:6px 12px}
+@media(max-width:680px){
+body{background-size:114% 100%}header small{display:none}
+.seat span{font-size:17px;padding:6px 9px}.seat small{font-size:11px}
+#seats{gap:8px}.seat{width:30vw}.fan i{margin:0 -11px;width:34px}
+#message{font-size:16px}#ask{font-size:20px}
+footer{gap:6px;font-size:12px}footer>*{padding:7px}
+}
+#ask:disabled{background:#042e29;color:#e0dabc;border:1px solid #ac996a;box-shadow:none;cursor:default;font-size:18px}
+#player{display:flex;align-items:center;gap:12px;min-height:54px}
+#book{display:flex;padding-left:0}
+#book:empty{display:none}
+#book img{width:37px;border-radius:3px;box-shadow:0 0 4px #001b18}
+#book img+img{margin-left:-23px}
+.seat b{position:absolute;top:0;left:50%;transform:translate(-50%,-80%);white-space:nowrap;color:#43200b;background:#ffe39a;padding:5px 12px;border-radius:22px;box-shadow:0 3px 10px #012d27;font-size:18px}
+#hand.long .face[aria-pressed=true]{margin-right:8px}
+#hand.long .face{margin-left:0;width:clamp(60px,19vw,90px)}
+#hand.long .face[aria-pressed=true]{transform:translateY(-12px)}
+#hand.long .face:disabled{width:clamp(56px,18vw,90px)}
+#message{margin:4px auto}
+@media(max-width:680px){.seat b{font-size:15px;padding:5px 8px}#message{padding:5px 8px}}
+#tally{font:15px system-ui;color:#ffe2a5}
+.shelf{display:flex;justify-content:center;gap:10px;margin:8px 0}
+.stack{position:relative;display:inline-flex;width:34px;height:46px;align-items:center;justify-content:center;border-radius:4px;background:ivory;color:#073d34;font:bold 21px Georgia;box-shadow:2px 2px #b39253,4px 4px ivory,5px 5px #826835}
+.stack:nth-child(even){color:#ae3223}
+.stack img{position:absolute;width:100%;height:100%;opacity:.17}
+#book{gap:10px;align-items:center}
+#book .kings{display:flex}
+@media(max-width:680px){
+.stack{width:22px;height:33px;font-size:16px}
+.shelf,#book{gap:7px}
+#mine{padding:4px 8px;font-size:12px}
+#book img{width:29px}#book img+img{margin-left:-19px}
+#book .stack img{width:100%}
+#tally{font-size:12px}
+}
+.seat.active span{background:#a52d18;border:2px solid #ffdc79;box-shadow:0 0 14px #ffd56588}.seat.active .fan{filter:drop-shadow(0 0 6px gold)}.seat.active b{font-size:14px}.seat .shelf{flex-wrap:wrap}.stack img{max-width:100%} @media(max-width:440px){.seat .stack{width:18px;height:27px;font-size:14px}.seat .shelf{gap:5px}footer{flex-wrap:wrap}}
+.fan .kings{display:flex}.fan .kings img{width:clamp(30px,5vw,66px);border-radius:4px}.fan .kings img+img{margin-left:-1.5vw}.seat.active .fan .kings{max-width:100%;justify-content:center}@media(max-width:500px){.fan .kings img{width:26px}.fan .kings img+img{margin-left:-6px}}
+</style>
+<header><strong>Go Fish</strong><small>KOI GARDEN</small><button id="historyBtn">History</button></header>
+<style>
+main.finished #pool,main.finished #hand,main.finished #message{display:none}
+main.finished #player{margin:10px auto}
+.finished .champion span,.finished #mine.champion{
+  color:#382005;background:linear-gradient(115deg,#e9ae46,#fff2af 50%,#eeb654);
+  border:2px solid #fff4bd;box-shadow:0 0 18px #f8bb5799
+}
+#victory{
+  width:min(94vw,530px);position:relative;isolation:isolate;
+  padding:15px 10px 20px;margin:16px auto 8px;
+  border:1px solid #efc375;border-radius:58px 12px;
+  background:radial-gradient(ellipse at top,#236f58,#033b33 60%,#012821);
+  box-shadow:0 0 0 4px #042d28,0 0 0 5px #b89356,0 12px 32px #001b1abc;
+  color:#fff1cc
+}
+#victory svg{width:142px;display:block;margin:auto;filter:drop-shadow(0 0 9px #ffd57955)}
+#honor{font:600 12px system-ui;letter-spacing:4px;text-transform:uppercase;color:#ffde8a}
+#victory h2{margin:6px 0 8px;font:normal clamp(29px,6vw,50px)/1.12 Georgia,serif;color:#fff6d8;text-wrap:balance}
+#points{font-size:19px;color:#ffe09b}
+#standings{margin-top:12px;font:14px system-ui;color:#e4f6ee;text-wrap:balance}
+#blossoms{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+#blossoms i{position:absolute;top:-26px;border-radius:85% 12% 75% 30%;width:11px;height:17px;background:linear-gradient(140deg,#fff8d9,#ff8d9b);opacity:0}
+#blossoms i:nth-child(3n){background:linear-gradient(140deg,#fff6bf,#e9a832);height:12px;width:8px}
+@media(prefers-reduced-motion:no-preference){
+  #victory{animation:bloom .65s ease-out}
+  #blossoms i{animation:drift var(--time) var(--delay) linear both}
+  @keyframes bloom{from{opacity:0;transform:translateY(14px) scale(.93)}}
+  @keyframes drift{
+    0%{opacity:0;transform:translate(0,0)}
+    12%{opacity:.95}
+    48%{transform:translate(var(--sway),50vh) rotate(235deg) rotateY(140deg)}
+    80%{opacity:.8}
+    100%{opacity:0;transform:translate(0,108vh) rotate(520deg) rotateY(320deg)}
+  }
+}
+</style>
+<div id="blossoms" aria-hidden="true"></div>
+<main>
+<div id="tally"></div><div id="seats"></div>
+<section id="victory" hidden role="status" aria-atomic="true">
+<svg viewBox="0 0 180 74" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7c1"/><stop offset="1" stop-color="#db9235"/></linearGradient>
+    <g id="leaf"><path d="M90 59 Q60 62 52 21 Q79 29 90 59" fill="#ffb778"/>
+      <path d="M89 60 Q60 70 36 38 Q67 36 89 60" fill="#e78659"/>
+      <path d="M29 48 Q50 71 90 66" stroke="#ebc276" fill="none"/>
+      <path d="M18 19l2 8 6 2-6 2-2 8-2-8-6-2 6-2Z" fill="#ffecaf"/></g>
+  </defs>
+  <g stroke="#ffe19a" stroke-width="1.5">
+    <use href="#leaf"/><use href="#leaf" transform="translate(180) scale(-1 1)"/>
+    <path d="M90 4 Q58 37 90 61 Q122 37 90 4Z" fill="url(#gold)"/>
+    <path d="M90 18 Q78 39 90 51 Q102 39 90 18Z" fill="#b45228"/>
+  </g>
+</svg>
+<div id="honor"></div><h2 id="champions"></h2><div id="points"></div><div id="standings"></div>
+</section>
+<div id="pool"><i class="back"></i><span id="count"></span></div>
+<div id="message" role="status"></div>
+<div id="player"><span id="mine"></span><div id="book"></div></div>
+<div id="hand"></div>
+<button id="ask"></button>
+</main>
+<footer><button id="newGame">New game</button><button id="help">Rules</button><select aria-label="Animation speed" id="speed"><option value="1">Normal</option><option value=".42">Quick</option><option value="0">Instant</option></select><button id="review" hidden>Replay</button><button id="save" hidden>Save replay</button></footer>
+<dialog id="setup">
+  <h2>Go Fish <small>· Koi Garden</small></h2>
+  <p>Collect the most sets of four. Ask for a rank you hold and take every match.</p>
+  <label>Opponents <select id="number"><option>1</option><option>2</option><option selected>3</option></select></label>
+  <section id="levels"></section>
+  <details><summary>Practice settings</summary>
+    <p>Reuse a deal number to compare opponents. Leave blank for a new shuffle.</p>
+    <label>Deal <input type="number" id="seed" min="0" max="4294967295" placeholder="Random"></label>
+    <p>Memory in recent requests</p>
+    <label>Medium <input type="number" id="medium" required min="1" max="100" value="4"></label>
+    <label>Hard <input type="number" id="hard" required min="1" max="100" value="40"></label>
+  </details>
+  <p><small>Light assistance · History only</small></p>
+  <button id="start">Deal cards</button> <button id="cancel" hidden>Resume</button>
+</dialog>
+<dialog id="log"><button class="close">Close</button><h2>History</h2><section id="events"></section></dialog>
+<dialog id="rules"><button class="close">Close</button><h2>How to play</h2>
+<p>Pick a player and a card in your hand. Ask for all their cards of that rank. If they have any, take them and ask again. You must also give every match when asked.</p>
+<p>Go Fish! If they have none, draw one. Catch the requested rank and go again. Otherwise play passes clockwise from you to Alice, then the next seat. An empty pond means a miss passes immediately.</p>
+<p>Four of a kind makes a book. Empty hands draw one before acting or skip if the pond is empty. If nobody can be asked, play passes. Most books wins after all 13 are collected. Tied leaders share victory.</p>
+<p>History shows scores, statistics and visible moves in order.</p></dialog>
+<style>
+[hidden]{display:none!important}
+body{margin:0}main{min-height:max(600px,calc(100svh - 120px))}
+#setup{text-align:center}h2{font-weight:normal;margin:6px 0 16px;color:#ffe5a4}
+#levels label{display:flex;align-items:center;justify-content:space-between;margin:10px auto;width:85%}
+input{max-width:125px;border:1px solid #d9bb78;border-radius:8px;padding:7px}
+summary{cursor:pointer;color:#ffe5a4;margin:14px 0}
+#start{background:#a52d18;font-size:19px;padding:10px 30px}
+.close{float:right}#events p{border-bottom:1px solid #ffffff30;padding:10px 0;margin:0}
+#events{overflow-wrap:anywhere}
+#tally{background:#022a26db;padding:4px 12px;border-radius:24px}
+#player{flex-wrap:wrap;justify-content:center}#book{flex-wrap:wrap;justify-content:center;max-width:95vw}
+.seat:disabled,.face:disabled{cursor:default}
+.seat .fan{min-height:65px;align-items:center}
+#pool.empty .back{visibility:hidden}
+#hand{min-height:100px}.face img{background:white}
+#ask{max-width:95%;font-size:clamp(16px,3vw,22px)}
+#message{min-height:38px}#seats{align-items:flex-start}
+@media(max-width:680px){#seats{gap:4px}.seat span{padding:6px 2px;font-size:16px}.seat small{font-size:10px}.seat .fan{min-height:50px}.seat{width:31vw}.seat.active b,.seat b{font-size:12px;padding:4px 6px}footer{padding:8px 1vw}header{padding:6px 4vw}.face{width: min(18vw,90px)}}
+</style>
+<script src="game.js?v=0.1.2"></script>
+</html>
