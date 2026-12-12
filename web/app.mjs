@@ -1,3 +1,4 @@
+import {advise,explain} from './advisor.mjs'
 import {Game,random,of,matching,rank,label} from './engine.mjs'
 import {choose,revision} from './policy.mjs'
 const $=id=>document.getElementById(id)
@@ -25,6 +26,7 @@ function describe(e){
     (count?'Received '+count+'.':lucky?'Lucky catch!':drew?'Go Fish! Drew one.':'No match. Pond empty.')
 }
 function table(hands=g.hands,books=g.books,pond=g.pond.length,active=g.turn){
+  $('advisorBtn').disabled=mode!=='choose'||replaying
   $('tally').textContent=(replaying?'Replay · ':'')+books.flat().length+' of 13 books · '+(g.over&&mode==='end'?'Final scores':active?names[active]+'’s turn':'Your turn')
   $('seats').innerHTML=hands.map((h,i)=>{
     if(!i)return ''
@@ -249,6 +251,7 @@ $('review').onclick=()=>begin(true)
 $('levels').innerHTML=names.slice(1).map((name,i)=>`<label>${name}<select>${['easy','medium','hard'].map((v,j)=>`<option value="${v}" ${i===j?'selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select></label>`).join('')
 $('number').onchange=()=>[...$('levels').children].forEach((el,i)=>el.hidden=i>=Number($('number').value))
 function settings(){
+  if(g)$('assistance').value=assistance
   $('cancel').hidden=!g
   $('setup').showModal()
 }
@@ -268,15 +271,62 @@ $('start').onclick=()=>{
   const seed=$('seed').value===''?crypto.getRandomValues(new Uint32Array(1))[0]:Number($('seed').value)
   config={seed,levels,memory:{easy:0,medium:+$('medium').value,hard:+$('hard').value},
     botSeeds:levels.map((_,i)=>(seed*5+i+1)>>>0),id:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}
+  assistance=$('assistance').value
+  $('advisorBtn').classList.toggle('smart',assistance==='intelligent')
   $('setup').close()
   begin()
 }
 $('help').onclick=()=>$('rules').showModal()
 document.querySelectorAll('.close').forEach(el=>el.onclick=()=>el.closest('dialog').close())
+// All presentation and preselection stay outside the scoring module.
+let assistance='light'
+function renderAdvice(){
+  const smart=assistance==='intelligent'
+  $('advisorBtn').classList.toggle('smart',smart)
+  $('advisorTitle').textContent=smart?'Intelligent Advisor':'Advisor'
+  $('lightPanel').hidden=smart
+  $('smartPanel').hidden=!smart
+  $('suggestions').replaceChildren()
+  if(!smart)return
+  const view=g.view(0)
+  advise(view).forEach((item,index)=>{
+    const choice=document.createElement('button')
+    choice.className='choice'
+    choice.innerHTML=`<em>${index+1}</em><b>Ask ${names[item.to]} for ${plural(item.r)}</b><small></small>`
+    choice.querySelector('small').textContent=explain(item,names,plural)
+    choice.onclick=()=>{
+      $('advisor').close()
+      target=item.to
+      selected=item.r
+      prompt()
+      showCard(matching(view.hand,selected)[0])
+      $('ask').focus()
+    }
+    $('suggestions').append(choice)
+  })
+}
+$('advisorBtn').onclick=()=>{
+  if(mode!=='choose'||replaying)return
+  renderAdvice()
+  $('advisor').showModal()
+}
+function setAssistance(value){
+  assistance=value
+  $('assistance').value=value
+  renderAdvice()
+}
+$('enableAdvice').onclick=()=>{
+  setAssistance('intelligent')
+  $('suggestions').firstElementChild.focus()
+}
+$('disableAdvice').onclick=()=>{
+  setAssistance('light')
+  $('advisor').close()
+}
 $('historyBtn').onclick=()=>{
   const list=$('events')
   const asks=g.events.filter(e=>e.type==='ask')
-  list.innerHTML='<small>Light assistance · Visible moves</small><p>'+scores()+'</p>'
+  list.innerHTML='<small>Visible moves</small><p>'+scores()+'</p>'
   for(const [i,level] of config.levels.entries()){
     const rows=asks.filter(e=>e.i===i)
     list.insertAdjacentHTML('beforeend',`<small>${names[i]} · ${level} · ${rows.filter(e=>e.count).length}/${rows.length} successful asks · ${rows.filter(e=>e.lucky).length} lucky</small><br>`)
@@ -291,7 +341,7 @@ $('historyBtn').onclick=()=>{
 }
 $('save').onclick=()=>{
   const a=document.createElement('a')
-  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.1.2'}
+  const data={config,actions,events:g.events,starter:g.starter,revision,version:'0.2.0'}
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
   a.download='go-fish-'+config.seed+'.json'
   a.click()
